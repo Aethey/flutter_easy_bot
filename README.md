@@ -6,6 +6,10 @@ A simple Flutter chatbot app built with the BLoC architecture.
 https://github.com/user-attachments/assets/68492374-ac67-430d-98b8-93aecb8a20f6
 
 
+## Download APK
+
+- [Open APK folder](./apk/)
+
 
 ## Configuration
 
