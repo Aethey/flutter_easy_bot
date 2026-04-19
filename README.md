@@ -1,16 +1,17 @@
-# chat_v2
+# Chat Demo
 
-A new Flutter project.
+A simple Flutter chatbot app built with the BLoC architecture.
 
-## Getting Started
+## Configuration
 
-This project is a starting point for a Flutter application.
+1. Create a local `.env` file from `.env.example`.
+2. Set `llm_provider` to one of: `deepseek`, `gemini`, `openai`.
+3. Fill the matching API key in `.env`:
+   - `deepseek_api_key`
+   - `gemini_api_key`
+   - `openai_api_key`
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+You can also customize model names with:
+- `deepseek_model`
+- `gemini_model`
+- `openai_model`

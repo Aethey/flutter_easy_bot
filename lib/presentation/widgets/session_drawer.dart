@@ -63,8 +63,7 @@ class _DrawerHeader extends StatelessWidget {
               icon: const Icon(Icons.edit_outlined, size: 20),
               tooltip: l10n.newChat,
               style: IconButton.styleFrom(
-                foregroundColor:
-                    Theme.of(context).colorScheme.onSurfaceVariant,
+                foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -82,21 +81,30 @@ class _LogoText extends StatelessWidget {
     return const Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('R',
-            style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF8AB4F8))),
-        Text('Y',
-            style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFFC084FC))),
-        Text('A',
-            style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF34D399))),
+        Text(
+          'B',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF8AB4F8),
+          ),
+        ),
+        Text(
+          'O',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFFC084FC),
+          ),
+        ),
+        Text(
+          'T',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF34D399),
+          ),
+        ),
       ],
     );
   }
@@ -149,20 +157,29 @@ class _DrawerBodyState extends State<_DrawerBody> {
             style: TextStyle(fontSize: 14, color: cs.onSurface),
             decoration: InputDecoration(
               hintText: 'Search conversations…',
-              prefixIcon:
-                  Icon(Icons.search_rounded, size: 18, color: cs.onSurfaceVariant),
-              suffixIcon: _query.isNotEmpty
-                  ? IconButton(
-                      icon: Icon(Icons.close_rounded,
-                          size: 16, color: cs.onSurfaceVariant),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() => _query = '');
-                      },
-                    )
-                  : null,
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                size: 18,
+                color: cs.onSurfaceVariant,
+              ),
+              suffixIcon:
+                  _query.isNotEmpty
+                      ? IconButton(
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: cs.onSurfaceVariant,
+                        ),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                      : null,
               contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12, vertical: 10),
+                horizontal: 12,
+                vertical: 10,
+              ),
               filled: true,
               fillColor: cs.surfaceContainerHighest,
               border: OutlineInputBorder(
@@ -175,31 +192,32 @@ class _DrawerBodyState extends State<_DrawerBody> {
         ),
         // ── Session list / empty state ────────────────────
         Expanded(
-          child: filtered.isEmpty
-              ? Center(
-                  child: Text(
-                    _query.isEmpty
-                        ? widget.l10n.noConversations
-                        : 'No results',
-                    style: TextStyle(
-                      color: cs.onSurfaceVariant,
-                      fontSize: 14,
+          child:
+              filtered.isEmpty
+                  ? Center(
+                    child: Text(
+                      _query.isEmpty
+                          ? widget.l10n.noConversations
+                          : 'No results',
+                      style: TextStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 14,
+                      ),
                     ),
+                  )
+                  : ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      return _SessionTile(
+                            session: filtered[index],
+                            l10n: widget.l10n,
+                          )
+                          .animate(delay: (index * 30).ms)
+                          .fadeIn(duration: 200.ms)
+                          .slideX(begin: -0.04, end: 0, duration: 200.ms);
+                    },
                   ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  itemCount: filtered.length,
-                  itemBuilder: (context, index) {
-                    return _SessionTile(
-                      session: filtered[index],
-                      l10n: widget.l10n,
-                    )
-                        .animate(delay: (index * 30).ms)
-                        .fadeIn(duration: 200.ms)
-                        .slideX(begin: -0.04, end: 0, duration: 200.ms);
-                  },
-                ),
         ),
       ],
     );
@@ -230,12 +248,12 @@ class _SessionTile extends StatelessWidget {
         padding: const EdgeInsets.only(right: 20),
         child: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
       ),
-      onDismissed: (_) => context
-          .read<SessionBloc>()
-          .add(SessionDeleteRequested(session.id)),
+      onDismissed:
+          (_) => context.read<SessionBloc>().add(
+            SessionDeleteRequested(session.id),
+          ),
       child: ListTile(
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
         selected: isActive,
         selectedTileColor: primary.withAlpha(26),
         title: Text(
@@ -289,17 +307,20 @@ class _SettingsButton extends StatelessWidget {
       top: false,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-        leading: Icon(Icons.settings_outlined,
-            color: cs.onSurfaceVariant, size: 20),
+        leading: Icon(
+          Icons.settings_outlined,
+          color: cs.onSurfaceVariant,
+          size: 20,
+        ),
         title: Text(
           l10n.settings,
           style: TextStyle(fontSize: 14, color: cs.onSurface),
         ),
         onTap: () {
           Navigator.of(context).pop();
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SettingsPage()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const SettingsPage()));
         },
       ),
     );
