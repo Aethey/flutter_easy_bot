@@ -5,11 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/l10n/app_localizations.dart';
 import '../../../domain/entities/message.dart';
+import '../../bloc/api_settings/api_settings_bloc.dart';
+import '../../bloc/api_settings/api_settings_state.dart';
 import '../../bloc/chat/chat_bloc.dart';
 import '../../bloc/chat/chat_event.dart';
 import '../../bloc/chat/chat_state.dart';
 import '../../bloc/session/session_bloc.dart';
 import '../../bloc/session/session_event.dart';
+import '../../widgets/api_settings_dialog.dart';
 import '../../widgets/chat_bubble.dart';
 import '../../widgets/chat_input_bar.dart';
 import '../../widgets/logo_widget.dart';
@@ -28,6 +31,7 @@ class _ChatPageState extends State<ChatPage> {
   bool _showScrollButton = false;
   bool _userScrolledUp = false;
   String? _lastSessionId;
+  bool _hasShownInitialApiDialog = false;
 
   @override
   void initState() {
@@ -76,29 +80,49 @@ class _ChatPageState extends State<ChatPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ChatBloc, ChatState>(
-      listenWhen: (prev, curr) =>
-          prev.messages.length != curr.messages.length ||
-          prev.session?.id != curr.session?.id,
-      listener: (context, state) {
-        if (state.session?.id != _lastSessionId) {
-          _lastSessionId = state.session?.id;
-          _userScrolledUp = false;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (_scrollController.hasClients &&
-                _scrollController.position.hasContentDimensions) {
-              _scrollController.jumpTo(
-                  _scrollController.position.maxScrollExtent);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ChatBloc, ChatState>(
+          listenWhen: (prev, curr) =>
+              prev.messages.length != curr.messages.length ||
+              prev.session?.id != curr.session?.id,
+          listener: (context, state) {
+            if (state.session?.id != _lastSessionId) {
+              _lastSessionId = state.session?.id;
+              _userScrolledUp = false;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (_scrollController.hasClients &&
+                    _scrollController.position.hasContentDimensions) {
+                  _scrollController.jumpTo(
+                      _scrollController.position.maxScrollExtent);
+                }
+              });
+            } else {
+              _autoScroll();
             }
-          });
-        } else {
-          _autoScroll();
-        }
 
-        if (!state.isStreaming) {
-          context.read<SessionBloc>().add(const SessionRefreshRequested());
-        }
-      },
+            if (!state.isStreaming) {
+              context.read<SessionBloc>().add(const SessionRefreshRequested());
+            }
+          },
+        ),
+        BlocListener<ApiSettingsBloc, ApiSettingsState>(
+          listenWhen: (prev, curr) =>
+              prev.isLoading != curr.isLoading ||
+              prev.needsSetup != curr.needsSetup,
+          listener: (context, state) {
+            if (!state.isLoading &&
+                state.needsSetup &&
+                !_hasShownInitialApiDialog) {
+              _hasShownInitialApiDialog = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!context.mounted) return;
+                showApiSettingsDialog(context, mandatory: true);
+              });
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         drawer: const SessionDrawer(),
         appBar: _buildAppBar(context),

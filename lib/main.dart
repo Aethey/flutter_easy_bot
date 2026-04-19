@@ -10,6 +10,7 @@ import 'core/theme/app_theme.dart';
 import 'presentation/bloc/chat/chat_bloc.dart';
 import 'presentation/bloc/locale/locale_bloc.dart';
 import 'presentation/bloc/locale/locale_state.dart';
+import 'presentation/bloc/api_settings/api_settings_bloc.dart';
 import 'presentation/bloc/session/session_bloc.dart';
 import 'presentation/bloc/theme/theme_bloc.dart';
 import 'presentation/bloc/theme/theme_state.dart';
@@ -42,6 +43,7 @@ class EasyChatApp extends StatelessWidget {
         BlocProvider(create: (_) => sl<LocaleBloc>()),
         BlocProvider(create: (_) => sl<ChatBloc>()),
         BlocProvider(create: (_) => sl<SessionBloc>()),
+        BlocProvider(create: (_) => sl<ApiSettingsBloc>()),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         builder: (context, themeState) {

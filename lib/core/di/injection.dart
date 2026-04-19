@@ -1,12 +1,14 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/utils/api_key_validator.dart';
+import '../../core/utils/api_secure_storage.dart';
 import '../../data/datasources/local/session_local_datasource.dart';
+import '../../data/datasources/remote/adaptive_chat_remote_datasource.dart';
 import '../../data/datasources/remote/chat_remote_datasource.dart';
-import '../../data/datasources/remote/gemini_remote_datasource.dart';
-import '../../data/datasources/remote/openai_compatible_remote_datasource.dart';
 import '../../data/repositories/chat_repository_impl.dart';
 import '../../data/repositories/session_repository_impl.dart';
 import '../../domain/repositories/chat_repository.dart';
@@ -18,6 +20,7 @@ import '../../domain/usecases/save_session_usecase.dart';
 import '../../domain/usecases/stream_chat_response_usecase.dart';
 import '../../presentation/bloc/chat/chat_bloc.dart';
 import '../../presentation/bloc/locale/locale_bloc.dart';
+import '../../presentation/bloc/api_settings/api_settings_bloc.dart';
 import '../../presentation/bloc/session/session_bloc.dart';
 import '../../presentation/bloc/theme/theme_bloc.dart';
 import '../constants/app_constants.dart';
@@ -32,12 +35,18 @@ Future<void> initDependencies() async {
   sl.registerSingleton<AppConfig>(appConfig);
   sl.registerSingleton<SharedPreferences>(prefs);
   sl.registerSingleton<Dio>(_buildDio());
+  sl.registerSingleton<FlutterSecureStorage>(const FlutterSecureStorage());
+  sl.registerLazySingleton<ApiSecureStorage>(() => ApiSecureStorage(sl()));
+  sl.registerLazySingleton<ApiKeyValidator>(
+    () => ApiKeyValidator(dio: sl(), config: sl()),
+  );
 
   // DataSources
   sl.registerLazySingleton<ChatRemoteDatasource>(
-    () => _buildRemoteDatasource(
+    () => AdaptiveChatRemoteDatasource(
       dio: sl(),
-      config: sl(),
+      appConfig: sl(),
+      secureStorage: sl(),
     ),
   );
   sl.registerLazySingleton<SessionLocalDatasource>(
@@ -76,6 +85,13 @@ Future<void> initDependencies() async {
   );
   sl.registerFactory(() => ThemeBloc(sl()));
   sl.registerFactory(() => LocaleBloc(sl()));
+  sl.registerFactory(
+    () => ApiSettingsBloc(
+      storage: sl(),
+      validator: sl(),
+      appConfig: sl(),
+    ),
+  );
 }
 
 Dio _buildDio() => Dio(
@@ -84,28 +100,3 @@ Dio _buildDio() => Dio(
         receiveTimeout: AppConstants.streamTimeout,
       ),
     );
-
-ChatRemoteDatasource _buildRemoteDatasource({
-  required Dio dio,
-  required AppConfig config,
-}) {
-  return switch (config.provider) {
-    LlmProvider.gemini => GeminiRemoteDatasource(
-        dio: dio,
-        apiKey: config.geminiApiKey,
-        model: config.geminiModel,
-      ),
-    LlmProvider.openai => OpenAiCompatibleRemoteDatasource(
-        dio: dio,
-        baseUrl: AppConstants.openaiBaseUrl,
-        apiKey: config.openAiApiKey,
-        model: config.openAiModel,
-      ),
-    LlmProvider.deepseek => OpenAiCompatibleRemoteDatasource(
-        dio: dio,
-        baseUrl: AppConstants.deepseekBaseUrl,
-        apiKey: config.deepseekApiKey,
-        model: config.deepseekModel,
-      ),
-  };
-}

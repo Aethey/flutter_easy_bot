@@ -46,4 +46,42 @@ class AppConfig {
           (dotenv.env[AppConstants.envOpenAiModel] ?? AppConstants.defaultOpenAiModel).trim(),
     );
   }
+
+  String envKeyFor(LlmProvider provider) {
+    return switch (provider) {
+      LlmProvider.deepseek => deepseekApiKey,
+      LlmProvider.gemini => geminiApiKey,
+      LlmProvider.openai => openAiApiKey,
+    };
+  }
+
+  String modelFor(LlmProvider provider) {
+    return switch (provider) {
+      LlmProvider.deepseek => deepseekModel,
+      LlmProvider.gemini => geminiModel,
+      LlmProvider.openai => openAiModel,
+    };
+  }
+}
+
+extension LlmProviderX on LlmProvider {
+  String get value => switch (this) {
+        LlmProvider.deepseek => 'deepseek',
+        LlmProvider.gemini => 'gemini',
+        LlmProvider.openai => 'openai',
+      };
+
+  String get displayName => switch (this) {
+        LlmProvider.deepseek => 'DeepSeek',
+        LlmProvider.gemini => 'Gemini',
+        LlmProvider.openai => 'GPT',
+      };
+
+  static LlmProvider fromRaw(String raw) {
+    return switch (raw.trim().toLowerCase()) {
+      'gemini' => LlmProvider.gemini,
+      'openai' => LlmProvider.openai,
+      _ => LlmProvider.deepseek,
+    };
+  }
 }

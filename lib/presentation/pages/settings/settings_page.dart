@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../bloc/api_settings/api_settings_bloc.dart';
+import '../../bloc/api_settings/api_settings_state.dart';
 import '../../bloc/locale/locale_bloc.dart';
 import '../../bloc/locale/locale_event.dart';
 import '../../bloc/locale/locale_state.dart';
 import '../../bloc/theme/theme_bloc.dart';
 import '../../bloc/theme/theme_event.dart';
 import '../../bloc/theme/theme_state.dart';
+import '../../widgets/api_settings_dialog.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -28,9 +32,41 @@ class SettingsPage extends StatelessWidget {
           const Divider(height: 32),
           _SectionHeader(label: l10n.language),
           _LanguageSection(l10n: l10n),
+          const Divider(height: 32),
+          const _SectionHeader(label: 'AI'),
+          const _ApiSettingsSection(),
           const SizedBox(height: 32),
         ],
       ),
+    );
+  }
+}
+
+class _ApiSettingsSection extends StatelessWidget {
+  const _ApiSettingsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ApiSettingsBloc, ApiSettingsState>(
+      builder: (context, state) {
+        return ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+          leading: const Icon(Icons.key_outlined, size: 20),
+          title: const Text(
+            'API Configuration',
+            style: TextStyle(fontSize: 15),
+          ),
+          subtitle: Text(
+            'Current provider: ${state.provider.displayName}',
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => showApiSettingsDialog(context, mandatory: false),
+        );
+      },
     );
   }
 }
